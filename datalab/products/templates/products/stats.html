@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <title>📊 Statistika</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        h2 { color: #2c3e50; }
+        h3 { margin-top: 40px; color: #34495e; }
+        table { border-collapse: collapse; margin-bottom: 20px; width: 600px; }
+        td, th { border: 1px solid #aaa; padding: 6px 10px; text-align: center; }
+        canvas { display: block; margin: 30px auto; max-width: 800px; }
+    </style>
+</head>
+<body>
+<h2>📊 Statistika</h2>
+
+<h3>1) Aylıq gəlir</h3>
+<table>
+<tr><th>Ay</th><th>Gəlir</th><th>Items</th></tr>
+{% for r in monthly %}
+<tr><td>{{ r.month|date:"Y-m" }}</td><td>{{ r.revenue }}</td><td>{{ r.items }}</td></tr>
+{% endfor %}
+</table>
+<canvas id="monthlyChart"></canvas>
+
+<h3>2) Rüb üzrə gəlir</h3>
+<table>
+<tr><th>Rüb</th><th>Gəlir</th><th>Orta qiymət</th></tr>
+{% for r in quarterly %}
+<tr><td>Q{{ r.q }}</td><td>{{ r.revenue }}</td><td>{{ r.avg_price }}</td></tr>
+{% endfor %}
+</table>
+<canvas id="quarterlyChart"></canvas>
+
+<h3>3) Kateqoriya üzrə</h3>
+<table>
+<tr><th>Kateqoriya</th><th>Orta qiymət</th><th>Toplam stok</th></tr>
+{% for r in by_cat %}
+<tr><td>{{ r.category }}</td><td>{{ r.mean_price }}</td><td>{{ r.total_qty }}</td></tr>
+{% endfor %}
+</table>
+<canvas id="categoryChart"></canvas>
+
+<h3>4) TOP SKU (Gəlir)</h3>
+<table>
+<tr><th>SKU</th><th>Ad</th><th>Kateqoriya</th><th>Gəlir</th><th>Stok</th></tr>
+{% for r in top_sku %}
+<tr><td>{{ r.sku }}</td><td>{{ r.name }}</td><td>{{ r.category }}</td><td>{{ r.revenue }}</td><td>{{ r.qty }}</td></tr>
+{% endfor %}
+</table>
+<canvas id="skuChart"></canvas>
+
+<h3>5) Low Stock (≤5)</h3>
+<table>
+<tr><th>SKU</th><th>Ad</th><th>Say</th></tr>
+{% for p in low_stock %}
+<tr><td>{{ p.sku }}</td><td>{{ p.name }}</td><td>{{ p.quantity }}</td></tr>
+{% endfor %}
+</table>
+<canvas id="lowStockChart"></canvas>
+
+<p><a href="{% url 'product_list' %}">← Məhsullar</a></p>
+
+<!-- ✅ JS skripti sona qoyuruq -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  const monthly = {{ monthly_json|safe }};
+  const quarterly = {{ quarterly_json|safe }};
+  const by_cat = {{ by_cat_json|safe }};
+  const top_sku = {{ top_sku_json|safe }};
+  const low_stock = {{ low_stock_json|safe }};
+
+  function chart(id, type, labels, data, label, color) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    new Chart(el, {
+      type,
+      data: { labels, datasets: [{ label, data, backgroundColor: color }] },
+      options: { responsive: true, plugins: { legend: { position: 'top' } } }
+    });
+  }
+
+  chart("monthlyChart", "bar",
+    monthly.map(x => x.month ? x.month.substring(0, 7) : ""),
+    monthly.map(x => x.revenue || 0),
+    "Aylıq gəlir", "rgba(54,162,235,0.6)");
+
+  chart("quarterlyChart", "bar",
+    quarterly.map(x => "Q" + (x.q || "")),
+    quarterly.map(x => x.revenue || 0),
+    "Rüb üzrə gəlir", "rgba(255,99,132,0.6)");
+
+  chart("categoryChart", "pie",
+    by_cat.map(x => x.category || ""),
+    by_cat.map(x => x.total_qty || 0),
+    "Kateqoriyalar", ["#36A2EB","#FF6384","#FFCE56","#4BC0C0","#9966FF"]);
+
+  chart("skuChart", "bar",
+    top_sku.map(x => x.name || ""),
+    top_sku.map(x => x.revenue || 0),
+    "TOP SKU", "rgba(75,192,192,0.6)");
+
+  chart("lowStockChart", "bar",
+    low_stock.map(x => x.name || ""),
+    low_stock.map(x => x.quantity || 0),
+    "Low Stock", "rgba(255,206,86,0.6)");
+});
+</script>
+</body>
+</html>

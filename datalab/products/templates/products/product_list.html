@@ -1,0 +1,45 @@
+<h2>Products</h2>
+
+<div style="display: flex; justify-content: space-between;">
+    <div style="width: 48%;">
+        <form method="get">
+            {{ form.as_p }}
+            <button type="submit">Filter</button>
+        </form>
+    </div>
+
+    <div style="width: 48%; display: flex; flex-direction: column; gap: 6px;">
+        <a href="{% url 'product_upload' %}">📤 Upload</a>
+        <a href="{% url 'download_template' %}">📥 Download Template</a>
+        <a href="{% url 'product_export' %}">📊 Export Excel</a>
+        <a href="{% url 'stats' %}">📈 Statistics</a>
+    </div>
+</div>
+
+<hr>
+
+<table border="1" cellpadding="6" style="margin-top: 10px; border-collapse: collapse;">
+    <tr>
+        <th>SKU</th>
+        <th>Name</th>
+        <th>Category</th>
+        <th>Price</th>
+        <th>Count</th>
+        <th>Date</th>
+    </tr>
+
+    {% for p in qs %}
+        <tr>
+            <td>{{ p.sku }}</td>
+            <td>{{ p.name }}</td>
+            <td>{{ p.category }}</td>
+            <td>{{ p.price }}$</td>
+            <td>{{ p.quantity }}</td>
+            <td>{{ p.tx_date }}</td>
+        </tr>
+    {% empty %}
+        <tr>
+            <td colspan="6">No items found</td>
+        </tr>
+    {% endfor %}
+</table>
